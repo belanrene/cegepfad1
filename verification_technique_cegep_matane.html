@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vérification technique — Cégep de Matane</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bleu: #1a3a6b;
+    --bleu-clair: #2255a0;
+    --bleu-pale: #dce8f7;
+    --vert: #1a7a4a;
+    --vert-pale: #d4f0e2;
+    --rouge: #c0392b;
+    --rouge-pale: #fdecea;
+    --gris-fond: #f4f6fa;
+    --gris-bord: #d0d8e8;
+    --gris-texte: #5a6880;
+    --blanc: #ffffff;
+    --texte: #1a2236;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--gris-fond);
+    color: var(--texte);
+    line-height: 1.5;
+  }
+
+  header { background: var(--bleu); color: #fff; padding: 25px 20px; text-align: center; }
+  .header-content { max-width: 800px; margin: 0 auto; display: flex; align-items: center; justify-content: center; gap: 20px; }
+  .logo-square { width: 50px; height: 50px; background: #fff; color: var(--bleu); display: flex; align-items: center; justify-content: center; font-weight: 700; border-radius: 8px; font-size: 20px; }
+  
+  main { max-width: 860px; margin: 30px auto; padding: 0 20px; }
+
+  .steps { display: flex; margin-bottom: 30px; background: #fff; border: 1px solid var(--gris-bord); border-radius: var(--radius); overflow: hidden; }
+  .step { flex: 1; padding: 12px; text-align: center; font-size: 12px; color: var(--gris-texte); border-right: 1px solid var(--gris-bord); }
+  .step:last-child { border-right: none; }
+  .step.active { background: var(--bleu-pale); color: var(--bleu); font-weight: 600; }
+  .step.done { color: var(--vert); background: #fdfdfd; }
+
+  .card { background: var(--blanc); border-radius: var(--radius); border: 1px solid var(--gris-bord); padding: 35px; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+  .card.active { display: block; }
+  .card h2 { margin-bottom: 10px; font-size: 22px; color: var(--bleu); }
+
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 25px 0; }
+  .info-box { background: var(--gris-fond); padding: 15px; border-radius: 8px; border: 1px solid var(--gris-bord); }
+  .info-label { font-size: 11px; text-transform: uppercase; color: var(--gris-texte); margin-bottom: 5px; }
+  .info-value { font-weight: 600; font-size: 14px; color: var(--bleu); }
+
+  #video-preview { width: 100%; max-width: 450px; border-radius: 10px; background: #000; margin: 20px 0; display: none; border: 3px solid var(--gris-bord); }
+  
+  .vumetre-container { height: 12px; background: #eee; border-radius: 6px; margin: 20px 0; overflow: hidden; border: 1px solid var(--gris-bord); }
+  #vumetre-bar { height: 100%; width: 0%; background: var(--vert); transition: width 0.1s; }
+
+  .debit-container { text-align: center; padding: 20px; background: var(--bleu-pale); border-radius: 10px; margin: 20px 0; }
+  .debit-value { font-family: 'DM Mono', monospace; font-size: 42px; color: var(--bleu); font-weight: 700; }
+  
+  .btn { padding: 12px 24px; border-radius: 8px; border: none; font-family: inherit; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
+  .btn-primary { background: var(--bleu); color: #fff; }
+  .btn-primary:hover { background: var(--bleu-clair); }
+  .btn-success { background: var(--vert); color: #fff; }
+  .btn-ghost { background: transparent; color: var(--gris-texte); border: 1px solid var(--gris-bord); }
+
+  .badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 500; margin-top: 10px; }
+  .badge.ok { background: var(--vert-pale); color: var(--vert); }
+  .badge.error { background: var(--rouge-pale); color: var(--rouge); }
+
+  .summary-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--gris-bord); align-items: center; }
+  
+  footer { text-align: center; padding: 40px; color: var(--gris-texte); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-content">
+    <div class="logo-square">CM</div>
+    <div>
+      <h1 style="font-size: 18px;">Vérification du poste de travail</h1>
+      <p style="font-size: 13px; opacity: 0.9;">Cégep de Matane — Formation à distance</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="steps" id="stepper">
+    <div class="step active">Système</div>
+    <div class="step">Caméra</div>
+    <div class="step">Micro</div>
+    <div class="step">Son</div>
+    <div class="step">Connexion</div>
+    <div class="step">Bilan</div>
+  </div>
+
+  <!-- ETAPE 0: SYSTEME -->
+  <div class="card active" id="card-0">
+    <h2>Informations système</h2>
+    <p>Données détectées par votre navigateur pour assurer la compatibilité avec nos plateformes.</p>
+    <div class="info-grid">
+      <div class="info-box"><div class="info-label">Navigateur</div><div class="info-value" id="val-browser">-</div></div>
+      <div class="info-box"><div class="info-label">Système d'exploitation</div><div class="info-value" id="val-os">-</div></div>
+      <div class="info-box"><div class="info-label">Architecture</div><div class="info-value" id="val-arch">-</div></div>
+      <div class="info-box"><div class="info-label">Écran</div><div class="info-value" id="val-res">-</div></div>
+      <div class="info-box"><div class="info-label">Langue</div><div class="info-value" id="val-lang">-</div></div>
+      <div class="info-box"><div class="info-label">Cookies</div><div class="info-value" id="val-cookies">-</div></div>
+    </div>
+    <button class="btn btn-primary" onclick="nextStep(1)">Commencer les tests interactifs</button>
+  </div>
+
+  <!-- ETAPE 1: CAMERA -->
+  <div class="card" id="card-1">
+    <h2>Caméra</h2>
+    <p>Cliquez pour activer votre caméra. Assurez-vous d'être dans un endroit éclairé.</p>
+    <video id="video-preview" autoplay playsinline></video>
+    <div id="status-1"></div>
+    <div style="margin-top: 20px; display: flex; gap: 10px;">
+      <button class="btn btn-primary" id="btn-cam" onclick="startCamera()">Activer la caméra</button>
+      <button class="btn btn-ghost" onclick="nextStep(2)">Passer</button>
+    </div>
+  </div>
+
+  <!-- ETAPE 2: MICRO -->
+  <div class="card" id="card-2">
+    <h2>Microphone</h2>
+    <p>Testez la captation de votre voix. La barre verte doit réagir quand vous parlez.</p>
+    <div class="vumetre-container"><div id="vumetre-bar"></div></div>
+    <div id="status-2"></div>
+    <div style="margin-top: 20px; display: flex; gap: 10px;">
+      <button class="btn btn-primary" id="btn-mic" onclick="startMic()">Activer le micro</button>
+      <button class="btn btn-ghost" onclick="stopMic(); nextStep(3)">Passer</button>
+    </div>
+  </div>
+
+  <!-- ETAPE 3: SON -->
+  <div class="card" id="card-3">
+    <h2>Sortie Audio</h2>
+    <p>Vérifiez que vous entendez correctement le son produit par vos haut-parleurs ou votre casque.</p>
+    <div id="status-3"></div>
+    <div style="margin-top: 20px;">
+      <button class="btn btn-primary" onclick="playTestSound()">Jouer le son de test</button>
+      <div id="sound-controls" style="display:none; margin-top: 15px; display: flex; gap: 10px;">
+        <button class="btn btn-success" onclick="confirmSound(true)">J'entends le son</button>
+        <button class="btn btn-ghost" onclick="confirmSound(false)">Je n'entends rien</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ETAPE 4: CONNEXION -->
+  <div class="card" id="card-4">
+    <h2>Test de débit</h2>
+    <p>Mesure de votre vitesse de téléchargement réelle vers nos serveurs.</p>
+    <div class="debit-container">
+      <div class="debit-value" id="val-debit">--</div>
+      <div style="font-weight: 600; color: var(--gris-texte);">Mbps</div>
+    </div>
+    <div id="status-4"></div>
+    <div style="margin-top: 20px;">
+      <button class="btn btn-primary" id="btn-speed" onclick="runSpeedTest()">Calculer mon débit</button>
+      <button class="btn btn-success" id="btn-speed-next" style="display:none" onclick="nextStep(5)">Voir le bilan final</button>
+    </div>
+  </div>
+
+  <!-- ETAPE 5: BILAN -->
+  <div class="card" id="card-5">
+    <h2>Bilan technique</h2>
+    <div id="summary-content"></div>
+    <div style="margin-top: 30px; display: flex; gap: 10px;">
+      <button class="btn btn-primary" onclick="window.print()">Imprimer/Sauvegarder</button>
+      <button class="btn btn-ghost" onclick="location.reload()">Recommencer</button>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Cégep de Matane — Outil d'aide à l'apprentissage à distance
+</footer>
+
+<script>
+const state = {
+  results: {},
+  currentStep: 0,
+  stream: null,
+  audioCtx: null,
+  analyser: null,
+  micInterval: null
+};
+
+// 1. DETECTION SYSTEME (Correction Windows 64 bits)
+function initSystem() {
+  const ua = navigator.userAgent;
+  let browser = "Inconnu";
+  if (ua.indexOf("Firefox") > -1) browser = "Firefox";
+  else if (ua.indexOf("Chrome") > -1) browser = "Chrome";
+  else if (ua.indexOf("Safari") > -1) browser = "Safari";
+  else if (ua.indexOf("Edg") > -1) browser = "Edge";
+
+  // Detection OS
+  let os = "Windows";
+  if (ua.indexOf("Mac") > -1) os = "macOS";
+  else if (ua.indexOf("Linux") > -1) os = "Linux";
+  else if (ua.indexOf("Android") > -1) os = "Android";
+  else if (ua.indexOf("iPhone") > -1) os = "iOS";
+
+  // Detection Architecture (Correction du bug Win32)
+  let arch = "32 bits";
+  if (ua.indexOf("Win64") > -1 || ua.indexOf("x64") > -1 || ua.indexOf("WOW64") > -1 || ua.indexOf("arm64") > -1) {
+    arch = "64 bits";
+  }
+
+  document.getElementById('val-browser').textContent = browser;
+  document.getElementById('val-os').textContent = os;
+  document.getElementById('val-arch').textContent = arch;
+  document.getElementById('val-res').textContent = `${window.screen.width} x ${window.screen.height}`;
+  document.getElementById('val-lang').textContent = navigator.language;
+  document.getElementById('val-cookies').textContent = navigator.cookieEnabled ? "Activés" : "Désactivés";
+
+  state.results['Navigateur'] = { status: 'ok', label: browser };
+  state.results['Système'] = { status: 'ok', label: os + ' (' + arch + ')' };
+}
+
+// NAVIGATION
+function nextStep(n) {
+  document.getElementById(`card-${state.currentStep}`).classList.remove('active');
+  document.getElementById(`stepper`).children[state.currentStep].classList.add('done');
+  
+  state.currentStep = n;
+  document.getElementById(`card-${n}`).classList.add('active');
+  document.querySelectorAll('.step').forEach((s, idx) => {
+    s.classList.toggle('active', idx === n);
+  });
+
+  if (n === 5) showSummary();
+}
+
+// 2. CAMERA
+async function startCamera() {
+  const btn = document.getElementById('btn-cam');
+  const video = document.getElementById('video-preview');
+  try {
+    state.stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    video.srcObject = state.stream;
+    video.style.display = 'block';
+    document.getElementById('status-1').innerHTML = '<span class="badge ok">✓ Caméra activée</span>';
+    state.results['Caméra'] = { status: 'ok', label: 'Fonctionnelle' };
+    btn.textContent = "Étape suivante";
+    btn.onclick = () => { stopCamera(); nextStep(2); };
+  } catch (e) {
+    document.getElementById('status-1').innerHTML = '<span class="badge error">✗ Accès caméra refusé</span>';
+    state.results['Caméra'] = { status: 'error', label: 'Non détectée' };
+  }
+}
+
+function stopCamera() {
+  if (state.stream) state.stream.getTracks().forEach(t => t.stop());
+}
+
+// 3. MICRO
+async function startMic() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    state.audioCtx = new AudioContext();
+    const source = state.audioCtx.createMediaStreamSource(stream);
+    state.analyser = state.audioCtx.createAnalyser();
+    state.analyser.fftSize = 256;
+    source.connect(state.analyser);
+    
+    const bufferLength = state.analyser.frequencyBinCount;
+    const dataArray = new Uint8Array(bufferLength);
+    
+    document.getElementById('btn-mic').style.display = 'none';
+    document.getElementById('status-2').innerHTML = '<span class="badge ok">✓ Audio détecté</span>';
+    state.results['Microphone'] = { status: 'ok', label: 'Fonctionnel' };
+
+    const updateMeter = () => {
+      state.analyser.getByteFrequencyData(dataArray);
+      let sum = 0;
+      for(let i=0; i<bufferLength; i++) sum += dataArray[i];
+      let average = sum / bufferLength;
+      document.getElementById('vumetre-bar').style.width = Math.min(100, (average * 2.5)) + '%';
+      state.micInterval = requestAnimationFrame(updateMeter);
+    }
+    updateMeter();
+    
+    const nextBtn = document.createElement('button');
+    nextBtn.className = "btn btn-success";
+    nextBtn.textContent = "Continuer";
+    nextBtn.onclick = () => { stopMic(); nextStep(3); };
+    document.getElementById('card-2').appendChild(nextBtn);
+
+  } catch (e) {
+    document.getElementById('status-2').innerHTML = '<span class="badge error">✗ Microphone refusé</span>';
+    state.results['Microphone'] = { status: 'error', label: 'Inaccessible' };
+  }
+}
+
+function stopMic() {
+  if(state.micInterval) cancelAnimationFrame(state.micInterval);
+  if(state.audioCtx) state.audioCtx.close();
+}
+
+// 4. SON
+function playTestSound() {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(440, ctx.currentTime);
+  gain.gain.setValueAtTime(0, ctx.currentTime);
+  gain.gain.linearRampToValueAtTime(0.3, ctx.currentTime + 0.1);
+  gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.8);
+  osc.start();
+  osc.stop(ctx.currentTime + 1);
+  document.getElementById('sound-controls').style.display = 'flex';
+}
+
+function confirmSound(worked) {
+  state.results['Audio'] = worked ? 
+    { status: 'ok', label: 'Entendu' } : 
+    { status: 'error', label: 'Non entendu' };
+  nextStep(4);
+}
+
+// 5. TEST DEBIT (Mbps calculé)
+async function runSpeedTest() {
+  const btn = document.getElementById('btn-speed');
+  const valDisplay = document.getElementById('val-debit');
+  btn.disabled = true;
+  btn.textContent = "Calcul en cours...";
+  
+  // Téléchargement d'un bloc de données réel (2MB) pour calculer le débit
+  const testUrl = "https://speed.cloudflare.com/__down?bytes=2000000";
+  const startTime = performance.now();
+  
+  try {
+    const response = await fetch(testUrl, { cache: 'no-store' });
+    const reader = response.body.getReader();
+    let received = 0;
+    while(true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      received += value.length;
+    }
+    const duration = (performance.now() - startTime) / 1000;
+    
+    // Mbps = (Octets * 8 bits) / secondes / 1 000 000
+    const mbps = ((received * 8) / duration / 1000000).toFixed(2);
+    valDisplay.textContent = mbps;
+    
+    let statusHtml = '';
+    if (mbps > 5) {
+      statusHtml = '<span class="badge ok">✓ Connexion suffisante pour la vidéo HD</span>';
+      state.results['Débit'] = { status: 'ok', label: mbps + ' Mbps' };
+    } else {
+      statusHtml = '<span class="badge error">⚠ Débit faible. Risque de coupures vidéo.</span>';
+      state.results['Débit'] = { status: 'error', label: mbps + ' Mbps (Faible)' };
+    }
+    document.getElementById('status-4').innerHTML = statusHtml;
+    btn.style.display = 'none';
+    document.getElementById('btn-speed-next').style.display = 'inline-flex';
+  } catch (e) {
+    valDisplay.textContent = "Erreur";
+    state.results['Débit'] = { status: 'error', label: 'Échec du test' };
+    document.getElementById('btn-speed-next').style.display = 'inline-flex';
+  }
+}
+
+// 6. BILAN FINAL
+function showSummary() {
+  const container = document.getElementById('summary-content');
+  container.innerHTML = '';
+  for (const [key, val] of Object.entries(state.results)) {
+    const row = document.createElement('div');
+    row.className = 'summary-row';
+    row.innerHTML = `<strong>${key}</strong> <span class="badge ${val.status}">${val.label}</span>`;
+    container.appendChild(row);
+  }
+}
+
+window.onload = initSystem;
+</script>
+</body>
+</html>
